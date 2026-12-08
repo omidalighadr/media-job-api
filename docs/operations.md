@@ -78,3 +78,12 @@ restarting. After the new process is ready, poll the existing job ID.
 Running work interrupted during shutdown or a crash can return to
 `queued` and run again. A job that had already failed verification stays
 failed. Reuse the same data directory when you expect its queue to survive.
+
+## Keep the database and its WAL together
+
+Use SQLite's online backup facilities or stop the service before copying
+its data directory. Copying the database file alone while the service is
+active can miss committed work still in WAL. Test a backup by opening a
+restored copy in a separate writable directory on a separate local port
+and reading the status of a known job. Keep restored data private because
+the queue may still contain uploaded audio.
