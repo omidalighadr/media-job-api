@@ -14,3 +14,12 @@ Liveness confirms that the HTTP process responds. Readiness also checks the
 database connection. A ready instance can still be busy or reject an audio
 file. Submit the generated fixture in the [quick start](../README.md#try-a-job)
 to exercise the worker path.
+
+## Recover the job ID after an interrupted upload
+
+Use one idempotency key and keep the original file bytes until the job ID is
+known. If the connection closes before you receive a response, retry with
+the same file and key. A new job returns 202. An already accepted job returns
+200. Either response includes the job ID and a `Location` path. A 409
+`idempotency_conflict` means the file bytes no longer match the earlier upload.
+Do not delete the original job while clients still depend on that key.
