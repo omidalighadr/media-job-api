@@ -95,3 +95,12 @@ exclusive-lock conflict, check whether another instance is still running.
 The lock file may remain after a normal exit, so its presence alone does not
 prove that a process holds the lock. Keep separately running deployments on
 distinct data directories.
+
+## Interpret a verification failure
+
+Check the reason on a failed job. `verification_timeout` means that an
+attempt exceeded its configured deadline. Confirm whether the file size and
+usual decode time justify more time for another attempt.
+`verification_failed` covers unsupported or malformed input. Use a known
+working lossless fixture to check the decoder path. Failed jobs do not
+retry automatically, and the API does not include raw decoder logs.
