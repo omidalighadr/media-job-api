@@ -23,3 +23,11 @@ the same file and key. A new job returns 202. An already accepted job returns
 200. Either response includes the job ID and a `Location` path. A 409
 `idempotency_conflict` means the file bytes no longer match the earlier upload.
 Do not delete the original job while clients still depend on that key.
+
+## Respond to capacity errors
+
+Both busy cases use HTTP 503. With `upload_capacity_reached`, reduce the
+number of concurrent POSTs or retry with backoff. With `queue_full`, pause
+adding new jobs until queued or running work finishes. Read already accepted
+jobs with GET while waiting. A matching idempotency replay can reuse the
+original job even when the queue is full, once there is an available upload slot.
