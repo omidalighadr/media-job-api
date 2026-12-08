@@ -47,3 +47,13 @@ curl -fsS -X DELETE "$base/v1/jobs/$job_id"
 
 Deleting an active job returns 409. Stop the job or wait for a terminal state
 before retrying deletion. On success, DELETE returns 204 without a body.
+
+## Diagnose upload format errors
+
+The server consumes raw bytes. Use `--data-binary @sample.flac` and
+`Content-Type: application/octet-stream` with curl. A 415
+`use_application_octet_stream` can indicate a multipart form. A 415
+`content_encoding_unsupported` means the content encoding needs to be removed
+or changed to identity. A 413 means the body exceeded the service upload limit.
+A proxy may impose a separate lower limit, so check which component returned
+the response.
