@@ -87,3 +87,11 @@ active can miss committed work still in WAL. Test a backup by opening a
 restored copy in a separate writable directory on a separate local port
 and reading the status of a known job. Keep restored data private because
 the queue may still contain uploaded audio.
+
+## Identify which process owns the data directory
+
+Only one process can own a local data directory. If startup reports an
+exclusive-lock conflict, check whether another instance is still running.
+The lock file may remain after a normal exit, so its presence alone does not
+prove that a process holds the lock. Keep separately running deployments on
+distinct data directories.
