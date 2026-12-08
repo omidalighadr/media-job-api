@@ -57,3 +57,16 @@ The server consumes raw bytes. Use `--data-binary @sample.flac` and
 or changed to identity. A 413 means the body exceeded the service upload limit.
 A proxy may impose a separate lower limit, so check which component returned
 the response.
+
+## Set a smaller resource envelope
+
+For a small local queue, start with one worker, at most eight active jobs,
+and up to eight MiB per upload:
+
+```sh
+./media-job-api -data ./data -workers 1 -queue-limit 8 -max-upload-mib 8 -job-timeout 90s
+```
+
+This bounds individual jobs and the active queue. It does not impose a
+total storage or memory limit. Use the host or container for those limits
+and monitor disk use independently.
