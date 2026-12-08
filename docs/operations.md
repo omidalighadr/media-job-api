@@ -31,3 +31,19 @@ number of concurrent POSTs or retry with backoff. With `queue_full`, pause
 adding new jobs until queued or running work finishes. Read already accepted
 jobs with GET while waiting. A matching idempotency replay can reuse the
 original job even when the queue is full, once there is an available upload slot.
+
+## Cancel or remove old work
+
+Use POST on `/v1/jobs/JOB_ID/cancel` to cancel queued or running work.
+Read the current job state afterward. Delete a terminal job only when you
+no longer need its results or idempotency record:
+
+```sh
+base=http://127.0.0.1:8080
+job_id=JOB_ID
+curl -fsS -X POST "$base/v1/jobs/$job_id/cancel"
+curl -fsS -X DELETE "$base/v1/jobs/$job_id"
+```
+
+Deleting an active job returns 409. Stop the job or wait for a terminal state
+before retrying deletion. On success, DELETE returns 204 without a body.
