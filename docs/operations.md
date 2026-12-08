@@ -70,3 +70,11 @@ and up to eight MiB per upload:
 This bounds individual jobs and the active queue. It does not impose a
 total storage or memory limit. Use the host or container for those limits
 and monitor disk use independently.
+
+## Restart and check interrupted jobs
+
+Allow the process to handle an interrupt or termination signal before
+restarting. After the new process is ready, poll the existing job ID.
+Running work interrupted during shutdown or a crash can return to
+`queued` and run again. A job that had already failed verification stays
+failed. Reuse the same data directory when you expect its queue to survive.
