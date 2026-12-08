@@ -185,6 +185,11 @@ be writable by UID 10001. The Go binary uses no CGO; FFmpeg remains a runtime
 dependency. The Docker recipe is provided for reproducibility; see
 [validation](docs/validation.md) for what has actually been executed.
 
+## Operations guide
+
+See the [operations guide](docs/operations.md) for running and troubleshooting
+a local instance.
+
 ## Develop
 
 ```sh
