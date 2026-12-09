@@ -95,6 +95,18 @@ Running work interrupted during shutdown or a crash can return to
 `queued` and run again. A job that had already failed verification stays
 failed. Reuse the same data directory when you expect its queue to survive.
 
+## Reach a loopback listener over SSH
+
+For private administration, keep the service on loopback and forward a local
+port using an existing SSH account. Start the tunnel on the client machine:
+
+```sh
+ssh -N -L 127.0.0.1:8081:127.0.0.1:8080 user@server
+```
+
+While the tunnel is running, use `http://127.0.0.1:8081` from that client.
+Include a bearer token in API requests if the service has one configured.
+
 ## Keep the database and its WAL together
 
 Use SQLite's online backup facilities or stop the service before copying
