@@ -24,6 +24,22 @@ the same file and key. A new job returns 202. An already accepted job returns
 `idempotency_conflict` means the file bytes no longer match the earlier upload.
 Do not delete the original job while clients still depend on that key.
 
+## Read a job from a script
+
+The HTTP response describes the status lookup. The JSON `status` describes
+the job itself. A successful lookup can return a job that is still running
+or has already failed.
+
+```sh
+job_id=JOB_ID
+curl -fsS "http://127.0.0.1:8080/v1/jobs/$job_id"
+```
+
+Poll queued and running jobs at a bounded interval. On success, read the
+digest from `result.pcm_s32le_sha256`. For failed jobs, read the JSON
+`error` field. A 404 ends the lookup and calls for checking the saved job ID
+or whether the record was deleted.
+
 ## Respond to capacity errors
 
 Both busy cases use HTTP 503. With `upload_capacity_reached`, reduce the
