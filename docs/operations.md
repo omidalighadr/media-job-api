@@ -132,3 +132,10 @@ usual decode time justify more time for another attempt.
 `verification_failed` covers unsupported or malformed input. Use a known
 working lossless fixture to check the decoder path. Failed jobs do not
 retry automatically, and the API does not include raw decoder logs.
+
+## Compare a result with an earlier digest
+
+Save the digest together with the sample rate, channel count, and bit depth.
+Compare digests only when the sample rates, channel order, and PCM
+normalization agree. Use an audio comparison tool that can report both
+channel layouts if the source and export come from different containers.
