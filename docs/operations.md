@@ -119,6 +119,20 @@ Running work interrupted during shutdown or a crash can return to
 `queued` and run again. A job that had already failed verification stays
 failed. Reuse the same data directory when you expect its queue to survive.
 
+## Check the listen address after a startup error
+
+The token-free local defaults bind to the numeric address `127.0.0.1:8080`.
+Use an unused port if that address is already in use, and update the
+address in your health checks and upload client together:
+
+```sh
+./media-job-api -listen 127.0.0.1:8081 -data ./data
+curl -fsS http://127.0.0.1:8081/readyz
+```
+
+Use the established data directory when changing the port to keep the job
+history. Use a separate data directory for a second simultaneous instance.
+
 ## Reach a loopback listener over SSH
 
 For private administration, keep the service on loopback and forward a local
