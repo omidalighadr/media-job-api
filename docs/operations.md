@@ -40,6 +40,30 @@ digest from `result.pcm_s32le_sha256`. For failed jobs, read the JSON
 `error` field. A 404 ends the lookup and calls for checking the saved job ID
 or whether the record was deleted.
 
+### Poll with a deadline
+
+This local example checks an accepted job up to 20 times. It uses Python 3 to
+read the JSON status. Adjust the deadline for the expected processing time.
+
+```sh
+job_id=JOB_ID
+remaining=20
+while [ "$remaining" -gt 0 ]; do
+  response=$(curl -fsS --max-time 5 "http://127.0.0.1:8080/v1/jobs/$job_id") || exit 1
+  status=$(printf '%s\n' "$response" | python3 -c 'import json, sys; print(json.load(sys.stdin)["status"])') || exit 1
+  case "$status" in
+    succeeded) printf '%s\n' "$response"; exit 0 ;;
+    canceled|failed) printf '%s\n' "$response" >&2; exit 1 ;;
+    queued|running) remaining=$((remaining - 1)); sleep 2 ;;
+    *) printf 'Unexpected job status: %s\n' "$status" >&2; exit 1 ;;
+  esac
+done
+printf 'Job is still pending. Keep job ID %s.\n' "$job_id" >&2
+exit 2
+```
+
+If polling expires, resume with the same job ID.
+
 ## Respond to capacity errors
 
 Both busy cases use HTTP 503. With `upload_capacity_reached`, reduce the
