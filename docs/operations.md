@@ -106,6 +106,13 @@ or changed to identity. A 413 means the body exceeded the service upload limit.
 A proxy may impose a separate lower limit, so check which component returned
 the response.
 
+## Distinguish an empty upload from an interrupted one
+
+A 400 `empty_upload` means the request completed with zero bytes. Check the
+file size and how the client reads it. A 400 `upload_incomplete` means the
+server could not finish reading the request body. Retry the original file
+with the same idempotency key after reconnecting.
+
 ## Set a smaller resource envelope
 
 For a small local queue, start with one worker, at most eight active jobs,
