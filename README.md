@@ -124,6 +124,13 @@ Job states are `queued`, `running`, `succeeded`, `failed`, and `canceled`.
 A failed job reports `verification_failed` or `verification_timeout` without
 returning subprocess diagnostics or local paths.
 
+### Retain job references in clients
+
+For a successful submission, save the JSON job ID or the response
+`Location` path. Treat the path as relative to the API instance that
+accepted the upload. A successful replay can return HTTP 200 instead of
+the original HTTP 202. In both cases the reference identifies the accepted job.
+
 ## Limits and persistence
 
 ```text
