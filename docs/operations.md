@@ -15,6 +15,14 @@ database connection. A ready instance can still be busy or reject an audio
 file. Submit the generated fixture in the [quick start](../README.md#try-a-job)
 to exercise the worker path.
 
+## Diagnose an unauthorized job request
+
+An HTTP 401 on a job endpoint comes with `WWW-Authenticate: Bearer`. Check
+whether the client sent the authorization header to the same instance and
+port as the health check. Health and readiness probes can succeed without
+the token. If traffic passes through a reverse proxy, confirm that it forwards
+the header to the service.
+
 ## Recover the job ID after an interrupted upload
 
 Use one idempotency key and keep the original file bytes until the job ID is
