@@ -96,6 +96,13 @@ curl -fsS -X DELETE "$base/v1/jobs/$job_id"
 Deleting an active job returns 409. Stop the job or wait for a terminal state
 before retrying deletion. On success, DELETE returns 204 without a body.
 
+### Check whether work completed before cancellation
+
+A canceled job stays canceled even if the worker reports a late result.
+When verification reaches a terminal state first, a cancellation request
+returns that existing state. Inspect the returned `status` field before
+deciding whether to retrieve a result or delete the record.
+
 ## Diagnose upload format errors
 
 The server consumes raw bytes. Use `--data-binary @sample.flac` and
