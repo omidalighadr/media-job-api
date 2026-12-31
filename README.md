@@ -1,4 +1,6 @@
-# media-job-api
+# Media Job API
+
+[![CI](https://github.com/omidalighadr/media-job-api/actions/workflows/ci.yml/badge.svg)](https://github.com/omidalighadr/media-job-api/actions/workflows/ci.yml)
 
 A small Go service for verifying uploaded lossless audio in the background.
 Upload a file, receive a job ID, then fetch its status and PCM digest. The queue
@@ -6,6 +8,24 @@ survives restarts and supports cancellation.
 
 This is a standalone backend extracted from the kind of audio checks I need in
 Samery. It does not download music or connect to Telegram.
+
+## Design
+
+```mermaid
+flowchart LR
+    Client["HTTP client"] --> API["HTTP API · validation"]
+    API --> Queue["SQLite · job and input"]
+    Queue --> Worker["Bounded worker pool"]
+    Worker --> Verify["FFmpeg · verify and hash"]
+    Verify --> Queue
+    API --> Client
+```
+
+- **Durability:** job and input are committed together; interrupted jobs become queued on restart.
+- **Concurrency:** bounded uploads and workers, exclusive storage ownership, and cancellation that wins over late results.
+- **Contract:** idempotency keys protect submission retries; structured errors and health endpoints support clients and operators.
+
+Read the [design notes](docs/design.md) for implementation choices and tradeoffs.
 
 ## Run locally
 
