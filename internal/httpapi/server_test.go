@@ -52,6 +52,9 @@ func TestUploadReplayConflictAndLimit(t *testing.T) {
 		if w.Code != c.status {
 			t.Fatalf("%+v: %d %s", c, w.Code, w.Body)
 		}
+		if w.Code == http.StatusServiceUnavailable && w.Header().Get("Retry-After") != "1" {
+			t.Fatal("queue capacity response must include Retry-After")
+		}
 	}
 	w = request(h, "GET", "/v1/jobs/"+j.ID, "", "", "")
 	if w.Code != 200 {

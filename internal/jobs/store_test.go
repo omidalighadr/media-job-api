@@ -268,3 +268,19 @@ func TestCancelBetweenClaimAndRegistration(t *testing.T) {
 		t.Fatalf("%+v %v", current, e)
 	}
 }
+
+func TestCancelReturnsStableStateAndIsIdempotent(t *testing.T) {
+	s := openTest(t)
+	createTest(t, s, "one")
+	first, err := s.Cancel("one")
+	if err != nil || first.Status != "canceled" {
+		t.Fatalf("cancel: %+v %v", first, err)
+	}
+	second, err := s.Cancel("one")
+	if err != nil || second.Status != first.Status || second.UpdatedAt != first.UpdatedAt {
+		t.Fatalf("repeat cancel: %+v %v", second, err)
+	}
+	if _, err := s.Cancel("missing"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("missing cancel: %v", err)
+	}
+}
