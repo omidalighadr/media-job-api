@@ -158,11 +158,16 @@ func (s *Store) Create(id, key, digest string, input []byte, limit int) (Job, bo
 	if e != nil {
 		return Job{}, false, e
 	}
+	// Return the inserted row from the same transaction. Another request may
+	// cancel or delete it as soon as the transaction commits.
+	j, e := scan(tx.QueryRow("SELECT "+columns+" FROM jobs WHERE id=?", id))
+	if e != nil {
+		return Job{}, false, e
+	}
 	if e = tx.Commit(); e != nil {
 		return Job{}, false, e
 	}
-	j, e := s.Get(id)
-	return j, true, e
+	return j, true, nil
 }
 func (s *Store) Claim() (Job, error) {
 	var j Job
@@ -184,11 +189,23 @@ func (s *Store) Finish(id, status, reason string, result []byte) error {
 	return e
 }
 func (s *Store) Cancel(id string) (Job, error) {
-	_, e := s.db.Exec("UPDATE jobs SET status='canceled',input=NULL,updated_at=? WHERE id=? AND status IN ('queued','running')", now(), id)
+	tx, e := s.db.Begin()
 	if e != nil {
 		return Job{}, e
 	}
-	return s.Get(id)
+	defer tx.Rollback()
+	_, e = tx.Exec("UPDATE jobs SET status='canceled',input=NULL,updated_at=? WHERE id=? AND status IN ('queued','running')", now(), id)
+	if e != nil {
+		return Job{}, e
+	}
+	j, e := scan(tx.QueryRow("SELECT "+columns+" FROM jobs WHERE id=?", id))
+	if e != nil {
+		return Job{}, e
+	}
+	if e = tx.Commit(); e != nil {
+		return Job{}, e
+	}
+	return j, nil
 }
 func (s *Store) Delete(id string) error {
 	r, e := s.db.Exec("DELETE FROM jobs WHERE id=? AND status NOT IN ('queued','running')", id)

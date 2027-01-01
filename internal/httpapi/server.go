@@ -69,6 +69,10 @@ func (a *API) create(w http.ResponseWriter, r *http.Request) {
 		problem(w, 400, "invalid_idempotency_key")
 		return
 	}
+	if r.ContentLength > a.MaxUpload {
+		problem(w, 413, "upload_too_large")
+		return
+	}
 	select {
 	case a.uploads <- struct{}{}:
 		defer func() { <-a.uploads }()
@@ -154,6 +158,9 @@ func storeError(w http.ResponseWriter, err error) {
 	}
 }
 func problem(w http.ResponseWriter, status int, code string) {
+	if status == http.StatusServiceUnavailable {
+		w.Header().Set("Retry-After", "1")
+	}
 	write(w, status, map[string]string{"error": code})
 }
 func write(w http.ResponseWriter, status int, value any) {

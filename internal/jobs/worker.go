@@ -68,7 +68,17 @@ func (p *Pool) run(parent context.Context, j Job) {
 	defer func() { cancel(); p.mu.Lock(); delete(p.active, j.ID); p.mu.Unlock() }()
 	// Cancellation may have committed between Claim and registration above.
 	current, err := p.store.Get(j.ID)
-	if err != nil || current.Status != "running" {
+	if err != nil {
+		// If a transient read failed after Claim, return the work to the queue.
+		// Finish is conditional, so cancellation still wins.
+		if !errors.Is(err, ErrNotFound) {
+			if requeueErr := p.store.Finish(j.ID, "queued", "", nil); requeueErr != nil {
+				slog.Error("requeue job", "id", j.ID, "error", requeueErr)
+			}
+		}
+		return
+	}
+	if current.Status != "running" {
 		return
 	}
 	result, err := p.processor.Verify(ctx, j.Input)

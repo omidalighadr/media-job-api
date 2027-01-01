@@ -132,7 +132,7 @@ Errors have the form `{"error":"upload_too_large"}`. Common responses:
 - `409`: same idempotency key with different bytes, or deletion of an active job.
 - `413`: upload exceeds the configured limit.
 - `415`: content type/encoding is unsupported.
-- `503`: upload slots or active queue capacity are full. Retry with backoff.
+- `503`: upload slots or active queue capacity are full. Respect the `Retry-After` header and retry with backoff.
 
 `Idempotency-Key` is optional: 1–128 visible ASCII characters without spaces.
 Within this single-owner service, the same key and SHA-256 of uploaded bytes
